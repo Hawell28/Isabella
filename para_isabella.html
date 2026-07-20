@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Para Isabella</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  html, body {
+    height: 100%;
+    height: -webkit-fill-available;
+    overflow: hidden;
+    overscroll-behavior: none;
+    touch-action: manipulation;
+    font-family: 'Georgia', serif;
+    background: #05070f;
+  }
+
+  .scene {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  /* ---------- CIELO NOCTURNO ---------- */
+  .sky {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 68%;
+    background: linear-gradient(to bottom, #060a1f 0%, #0d1638 40%, #16214a 55%, #2b1e4d 80%, #3d2a55 100%);
+    overflow: hidden;
+  }
+
+  .moon {
+    position: absolute;
+    top: 8%;
+    right: 12%;
+    width: 92px;
+    height: 92px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 35%, #fffef2 0%, #f3f0d8 45%, #d8d6c2 100%);
+    box-shadow: 0 0 45px 22px rgba(240, 238, 210, 0.35), 0 0 90px 40px rgba(240, 238, 210, 0.12);
+    animation: pulseMoon 5s ease-in-out infinite;
+  }
+  .moon::before, .moon::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(180, 176, 150, 0.35);
+  }
+  .moon::before { width: 20px; height: 20px; top: 18px; left: 14px; }
+  .moon::after  { width: 14px; height: 14px; top: 50px; left: 50px; }
+  @keyframes pulseMoon {
+    0%, 100% { box-shadow: 0 0 45px 22px rgba(240, 238, 210, 0.35), 0 0 90px 40px rgba(240, 238, 210, 0.12); }
+    50%      { box-shadow: 0 0 60px 30px rgba(240, 238, 210, 0.45), 0 0 110px 50px rgba(240, 238, 210, 0.18); }
+  }
+
+  .stars {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .star {
+    position: absolute;
+    background: #fff;
+    border-radius: 50%;
+    animation: twinkle var(--tw-dur) ease-in-out var(--tw-delay) infinite;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: var(--tw-min); transform: scale(1); }
+    50%      { opacity: 1; transform: scale(1.4); }
+  }
+
+  .shooting-star {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    background: #fff;
+    border-radius: 50%;
+    box-shadow: 0 0 6px 2px rgba(255,255,255,0.9);
+    opacity: 0;
+  }
+  .shooting-star::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 100%;
+    width: 130px;
+    height: 2px;
+    transform: translateY(-50%);
+    background: linear-gradient(to left, rgba(255,255,255,0.9), rgba(255,255,255,0));
+  }
+  @keyframes shoot {
+    0%   { opacity: 0; transform: translate(0, 0); }
+    8%   { opacity: 1; }
+    85%  { opacity: 1; }
+    100% { opacity: 0; transform: translate(var(--shoot-x), var(--shoot-y)); }
+  }
+
+  .cloud {
+    position: absolute;
+    background: rgba(255,255,255,0.08);
+    border-radius: 50px;
+  }
+  .cloud::before, .cloud::after {
+    content: "";
+    position: absolute;
+    background: rgba(255,255,255,0.08);
+    border-radius: 50%;
+  }
+  .cloud1 { width: 100px; height: 34px; top: 14%; left: -20%; animation: driftCloud 48s linear infinite; }
+  .cloud1::before { width: 55px; height: 55px; top: -25px; left: 12px; }
+  .cloud1::after  { width: 45px; height: 45px; top: -18px; left: 50px; }
+
+  .cloud2 { width: 140px; height: 40px; top: 26%; left: -30%; animation: driftCloud 62s linear infinite; animation-delay: -15s; }
+  .cloud2::before { width: 65px; height: 65px; top: -30px; left: 20px; }
+  .cloud2::after  { width: 55px; height: 55px; top: -22px; left: 65px; }
+
+  @keyframes driftCloud {
+    from { transform: translateX(0); }
+    to   { transform: translateX(140vw); }
+  }
+
+  /* ---------- LLANURA NOCTURNA ---------- */
+  .meadow {
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 100%;
+    height: 34%;
+    background: linear-gradient(to bottom, #2c3a24 0%, #1c2a17 55%, #101c0d 100%);
+    overflow: hidden;
+  }
+
+  .grass-layer {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 200%;
+    height: 100%;
+    background-image:
+      repeating-linear-gradient(
+        75deg,
+        rgba(255,255,255,0.03) 0px,
+        rgba(255,255,255,0.03) 2px,
+        transparent 2px,
+        transparent 18px
+      );
+    animation: sway 4.5s ease-in-out infinite alternate;
+  }
+  @keyframes sway {
+    from { transform: translateX(0) skewX(0deg); }
+    to   { transform: translateX(-6%) skewX(-3.5deg); }
+  }
+
+  /* ---------- briznas de pasto individuales con viento ---------- */
+  .grass-blades {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    animation: gust var(--gust-dur) ease-in-out infinite;
+    transform-origin: bottom center;
+  }
+  .grass-blades.back  { --gust-dur: 5s; }
+  .grass-blades.front { --gust-dur: 3.8s; }
+  @keyframes gust {
+    0%   { transform: skewX(0deg); }
+    12%  { transform: skewX(-8deg); }
+    24%  { transform: skewX(-2deg); }
+    40%  { transform: skewX(-10deg); }
+    55%  { transform: skewX(-3deg); }
+    72%  { transform: skewX(-9deg); }
+    100% { transform: skewX(0deg); }
+  }
+
+  .blade {
+    position: absolute;
+    bottom: 0;
+    border-radius: 40% 40% 50% 50% / 70% 70% 30% 30%;
+    transform-origin: bottom center;
+    animation: swayBlade var(--blade-dur) ease-in-out var(--blade-delay) infinite;
+  }
+  @keyframes swayBlade {
+    0%, 100% { transform: rotate(calc(var(--blade-amp) * -1)) scaleY(1); }
+    50%      { transform: rotate(var(--blade-amp)) scaleY(1.02); }
+  }
+
+  /* ---------- TITULO ---------- */
+  .title {
+    position: absolute;
+    top: 6%;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Brush Script MT', 'Segoe Script', cursive;
+    font-size: 4.2rem;
+    color: #ff5c8a;
+    text-shadow:
+      0 0 14px rgba(255, 255, 255, 0.55),
+      0 0 30px rgba(255, 91, 150, 0.85),
+      0 0 55px rgba(255, 91, 150, 0.5);
+    opacity: 0;
+    animation: titleIn 2.5s ease-out 0.5s forwards;
+    z-index: 10;
+    text-align: center;
+    white-space: nowrap;
+  }
+  @keyframes titleIn {
+    0%   { opacity: 0; transform: translateX(-50%) translateY(-20px) scale(0.9); }
+    100% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+  }
+
+  /* ---------- GIRASOLES ---------- */
+  .rose-wrap {
+    position: absolute;
+    width: 70px;
+    height: 92px;
+    transform-origin: bottom center;
+    opacity: 0;
+    animation:
+      bloom 2.1s cubic-bezier(0.22, 1.24, 0.36, 1) forwards,
+      swayRose var(--sway-dur) ease-in-out var(--sway-delay) infinite;
+  }
+  @keyframes bloom {
+    0%   { transform: scale(0) rotate(-10deg); opacity: 0; }
+    45%  { opacity: 1; }
+    70%  { transform: scale(1.08) rotate(3deg); }
+    88%  { transform: scale(0.97) rotate(-1deg); }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+  @keyframes swayRose {
+    0%, 100% { rotate: -2.6deg; }
+    50%      { rotate: 2.6deg; }
+  }
+
+  .stem {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 4px;
+    height: 58px;
+    background: linear-gradient(to top, #274d18, #3f7a26 55%, #4f9130);
+    transform: translateX(-50%);
+    transform-origin: bottom center;
+    border-radius: 2px;
+    box-shadow: inset -1px 0 1px rgba(0,0,0,0.2);
+  }
+
+  .leaf {
+    position: absolute;
+    width: 24px;
+    height: 15px;
+    background: linear-gradient(135deg, #4c9a32, #275018);
+    border-radius: 0 100% 0 100%;
+    bottom: 24px;
+    box-shadow: inset 2px -2px 3px rgba(0,0,0,0.25);
+  }
+  .leaf::after {
+    content: "";
+    position: absolute;
+    top: 45%;
+    left: 8%;
+    width: 78%;
+    height: 1px;
+    background: rgba(255,255,255,0.25);
+    transform: rotate(-4deg);
+  }
+  .leaf.left  { left: -8px; transform: rotate(30deg); }
+  .leaf.right { right: -8px; transform: rotate(-30deg) scaleX(-1); }
+
+  .flower {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 56px;
+    height: 56px;
+    transform: translateX(-50%);
+    filter: drop-shadow(0 2px 6px rgba(60, 40, 0, 0.45));
+  }
+
+  /* petalos exteriores: forma lanceolada apuntando hacia afuera desde el centro */
+  .petal-outer {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 15px;
+    height: 27px;
+    margin-left: -7.5px;
+    transform-origin: 50% 4%;
+    background: linear-gradient(180deg, #ffe27a 0%, #ffc93f 40%, #f5a623 72%, #d9860f 100%);
+    clip-path: polygon(50% 100%, 84% 58%, 68% 16%, 50% 2%, 32% 16%, 16% 58%);
+    box-shadow: inset 2px -3px 4px rgba(150, 90, 10, 0.4);
+  }
+  .petal-outer:nth-child(1)  { transform: rotate(0deg); }
+  .petal-outer:nth-child(2)  { transform: rotate(30deg); }
+  .petal-outer:nth-child(3)  { transform: rotate(60deg); }
+  .petal-outer:nth-child(4)  { transform: rotate(90deg); }
+  .petal-outer:nth-child(5)  { transform: rotate(120deg); }
+  .petal-outer:nth-child(6)  { transform: rotate(150deg); }
+  .petal-outer:nth-child(7)  { transform: rotate(180deg); }
+  .petal-outer:nth-child(8)  { transform: rotate(210deg); }
+  .petal-outer:nth-child(9)  { transform: rotate(240deg); }
+  .petal-outer:nth-child(10) { transform: rotate(270deg); }
+  .petal-outer:nth-child(11) { transform: rotate(300deg); }
+  .petal-outer:nth-child(12) { transform: rotate(330deg); }
+
+  /* petalos interiores: mas cortos y claros, intercalados para dar densidad */
+  .petal-inner {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 11px;
+    height: 19px;
+    margin-left: -5.5px;
+    transform-origin: 50% 8%;
+    background: linear-gradient(180deg, #fff0a8 0%, #ffd452 45%, #f7b52c 100%);
+    clip-path: polygon(50% 100%, 82% 55%, 66% 18%, 50% 4%, 34% 18%, 18% 55%);
+    box-shadow: inset 1px -2px 3px rgba(150, 90, 10, 0.35);
+    z-index: 2;
+  }
+  .petal-inner:nth-child(1)  { transform: rotate(15deg); }
+  .petal-inner:nth-child(2)  { transform: rotate(51deg); }
+  .petal-inner:nth-child(3)  { transform: rotate(87deg); }
+  .petal-inner:nth-child(4)  { transform: rotate(123deg); }
+  .petal-inner:nth-child(5)  { transform: rotate(159deg); }
+  .petal-inner:nth-child(6)  { transform: rotate(195deg); }
+  .petal-inner:nth-child(7)  { transform: rotate(231deg); }
+  .petal-inner:nth-child(8)  { transform: rotate(267deg); }
+  .petal-inner:nth-child(9)  { transform: rotate(303deg); }
+  .petal-inner:nth-child(10) { transform: rotate(339deg); }
+
+  /* centro con textura de semillas */
+  .flower-center {
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    top: 50%;
+    left: 50%;
+    margin: -13px 0 0 -13px;
+    border-radius: 50%;
+    background:
+      repeating-radial-gradient(circle at 50% 50%, rgba(0,0,0,0.22) 0px, rgba(0,0,0,0.22) 1px, transparent 1.6px, transparent 3.2px),
+      radial-gradient(circle at 38% 32%, #8a5a28 0%, #6b431c 45%, #4a2c10 78%, #331d09 100%);
+    box-shadow: inset 0 -3px 5px rgba(0,0,0,0.55), inset 0 2px 3px rgba(255,210,140,0.25), 0 1px 3px rgba(0,0,0,0.4);
+    z-index: 3;
+  }
+
+  /* pequenas luciernagas para dar ambiente nocturno */
+  .firefly {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #d9ff8a;
+    box-shadow: 0 0 6px 3px rgba(217, 255, 138, 0.7);
+    animation: floatFirefly var(--ff-dur) ease-in-out var(--ff-delay) infinite;
+    opacity: 0;
+  }
+  @keyframes floatFirefly {
+    0%   { opacity: 0; transform: translate(0, 0); }
+    15%  { opacity: 0.9; }
+    50%  { transform: translate(var(--ff-x), var(--ff-y)); opacity: 0.6; }
+    85%  { opacity: 0.9; }
+    100% { opacity: 0; transform: translate(0, 0); }
+  }
+
+  /* ---------- PANTALLA DE SOBRE Y CARTA ---------- */
+  .intro-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    background: radial-gradient(circle at 50% 28%, #241c4d 0%, #120e30 55%, #08061c 100%);
+    transition: opacity 0.9s ease;
+  }
+  .intro-overlay.fade-out {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .intro-stars {
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(1.4px 1.4px at 12% 22%, rgba(255,255,255,0.75), transparent),
+      radial-gradient(1.4px 1.4px at 82% 16%, rgba(255,255,255,0.65), transparent),
+      radial-gradient(1px 1px at 30% 72%, rgba(255,255,255,0.55), transparent),
+      radial-gradient(1.4px 1.4px at 68% 58%, rgba(255,255,255,0.65), transparent),
+      radial-gradient(1px 1px at 90% 82%, rgba(255,255,255,0.45), transparent),
+      radial-gradient(1.4px 1.4px at 46% 32%, rgba(255,255,255,0.55), transparent),
+      radial-gradient(1px 1px at 20% 88%, rgba(255,255,255,0.45), transparent);
+    animation: twinkle 3s ease-in-out infinite alternate;
+    pointer-events: none;
+  }
+
+  .envelope-wrap {
+    perspective: 1400px;
+    cursor: pointer;
+    position: relative;
+    z-index: 1;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  .envelope {
+    position: relative;
+    width: 270px;
+    height: 176px;
+    animation: floatEnvelope 3.4s ease-in-out infinite;
+  }
+  .envelope.open {
+    animation: none;
+  }
+  @keyframes floatEnvelope {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-10px); }
+  }
+
+  /* cuerpo del sobre: papel crema, look de carta de verdad */
+  .pocket-back {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(160deg, #f4e8c9 0%, #e7d5a4 55%, #d9c286 100%);
+    border-radius: 6px;
+    box-shadow:
+      0 18px 40px rgba(0,0,0,0.55),
+      inset 0 0 0 1px rgba(255,255,255,0.25);
+  }
+
+  /* la carta permanece oculta mientras el sobre esta cerrado,
+     asi no se asoma por el centro del sobre */
+  .letter {
+    position: absolute;
+    left: 50%;
+    top: 18px;
+    width: 216px;
+    height: 140px;
+    transform: translate(-50%, 0);
+    background: linear-gradient(160deg, #fffdf6 0%, #f8efd9 100%);
+    border-radius: 4px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    text-align: center;
+    padding: 16px;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      transform 1.1s cubic-bezier(0.22, 1.1, 0.36, 1) 0.55s,
+      opacity 0.4s ease 0.55s;
+  }
+  .letter p {
+    font-family: 'Brush Script MT', 'Segoe Script', cursive;
+    font-size: 1.6rem;
+    color: #a01030;
+    line-height: 1.25;
+    margin: 0;
+  }
+  .envelope.open .letter {
+    transform: translate(-50%, -128px);
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 5;
+  }
+
+  .letter-btn {
+    font-family: 'Georgia', serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.05em;
+    color: #fff;
+    background: linear-gradient(135deg, #ff5c8a, #c81c3a);
+    border: none;
+    padding: 9px 22px;
+    border-radius: 24px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    box-shadow: 0 5px 14px rgba(200, 28, 58, 0.5);
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.6s ease 1.3s, transform 0.6s ease 1.3s, box-shadow 0.2s ease;
+  }
+  .envelope.open .letter-btn {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .letter-btn:active {
+    transform: scale(0.94);
+  }
+
+  /* bolsillo delantero en punta, forma el sobre cerrado por debajo */
+  .pocket-front {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    border-left: 135px solid transparent;
+    border-right: 135px solid transparent;
+    border-bottom: 88px solid #ecd9ab;
+    z-index: 3;
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,0.2));
+  }
+
+  /* solapa superior triangular: se abre hacia atras al hacer click */
+  .flap-top {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    border-left: 135px solid transparent;
+    border-right: 135px solid transparent;
+    border-top: 88px solid #e2cd9c;
+    transform-origin: top center;
+    transform-style: preserve-3d;
+    z-index: 4;
+    transition: transform 0.9s cubic-bezier(0.4, 0.1, 0.3, 1);
+  }
+  .envelope.open .flap-top {
+    transform: rotateX(178deg);
+    z-index: 1;
+  }
+
+  .seal {
+    position: absolute;
+    top: 36px;
+    left: 50%;
+    transform: translate(-50%, 0);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ff6b7a, #a3122f 65%, #7a0d22 100%);
+    color: #fff2f2;
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 3px 7px rgba(0,0,0,0.4), inset 0 1px 2px rgba(255,255,255,0.3);
+    z-index: 5;
+    transition: opacity 0.5s ease;
+  }
+  .envelope.open .seal {
+    opacity: 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="intro-overlay" id="introOverlay">
+  <div class="intro-stars"></div>
+  <div class="envelope-wrap">
+    <div class="envelope" id="envelope">
+      <div class="pocket-back"></div>
+      <div class="letter" id="letter">
+        <p>Esto es<br>para ti</p>
+        <button class="letter-btn" id="letterBtn">Click Aquí</button>
+      </div>
+      <div class="pocket-front"></div>
+      <div class="flap-top"></div>
+      <div class="seal">♥️</div>
+    </div>
+  </div>
+</div>
+
+<div class="scene">
+  <div class="sky" id="sky">
+    <div class="moon"></div>
+    <div class="stars" id="stars"></div>
+    <div class="cloud cloud1"></div>
+    <div class="cloud cloud2"></div>
+  </div>
+
+  <div class="title">Para Isabella</div>
+
+  <div class="meadow" id="meadow">
+    <div class="grass-layer"></div>
+    <div class="grass-blades back" id="grassBack"></div>
+    <div id="roseLayer"></div>
+    <!-- los girasoles y luciernagas se generan aqui con JavaScript -->
+    <div class="grass-blades front" id="grassFront"></div>
+  </div>
+</div>
+
+<script>
+/* ---------- sobre y carta de bienvenida ---------- */
+const introOverlay = document.getElementById('introOverlay');
+const envelopeWrap = document.querySelector('.envelope-wrap');
+const envelope = document.getElementById('envelope');
+const letterBtn = document.getElementById('letterBtn');
+let envelopeOpened = false;
+
+function bindTap(el, handler) {
+  let touched = false;
+  el.addEventListener('touchend', (e) => {
+    touched = true;
+    e.preventDefault();
+    handler(e);
+    setTimeout(() => { touched = false; }, 500);
+  }, { passive: false });
+  el.addEventListener('click', (e) => {
+    if (touched) return;
+    handler(e);
+  });
+}
+
+bindTap(envelopeWrap, () => {
+  if (envelopeOpened) return;
+  envelopeOpened = true;
+  envelope.classList.add('open');
+});
+
+bindTap(letterBtn, (e) => {
+  if (e && e.stopPropagation) e.stopPropagation();
+  if (!envelopeOpened) return;
+  introOverlay.classList.add('fade-out');
+  setTimeout(() => { introOverlay.style.display = 'none'; }, 950);
+});
+
+const sky = document.getElementById('sky');
+const starsWrap = document.getElementById('stars');
+const meadow = document.getElementById('meadow');
+const roseLayer = document.getElementById('roseLayer');
+
+/* ---------- estrellas fijas titilando ---------- */
+const STAR_COUNT = 90;
+for (let i = 0; i < STAR_COUNT; i++) {
+  const star = document.createElement('div');
+  star.className = 'star';
+  const size = 1 + Math.random() * 2;
+  star.style.width = size + 'px';
+  star.style.height = size + 'px';
+  star.style.left = Math.random() * 100 + '%';
+  star.style.top = Math.random() * 92 + '%';
+  star.style.setProperty('--tw-dur', (1.8 + Math.random() * 3).toFixed(2) + 's');
+  star.style.setProperty('--tw-delay', (-Math.random() * 4).toFixed(2) + 's');
+  star.style.setProperty('--tw-min', (0.25 + Math.random() * 0.35).toFixed(2));
+  starsWrap.appendChild(star);
+}
+
+/* ---------- estrellas fugaces cayendo periodicamente ---------- */
+function createShootingStar() {
+  const star = document.createElement('div');
+  star.className = 'shooting-star';
+
+  const startX = Math.random() * 70; // % del ancho del cielo
+  const startY = Math.random() * 30; // % de alto, en la parte superior
+  const travel = 220 + Math.random() * 160; // px recorridos
+  const angle = 25 + Math.random() * 15; // grados de caida diagonal
+  const rad = angle * Math.PI / 180;
+  const dx = travel * Math.cos(rad);
+  const dy = travel * Math.sin(rad);
+  const duration = (0.9 + Math.random() * 0.6).toFixed(2);
+  const rotation = angle;
+
+  star.style.left = startX + '%';
+  star.style.top = startY + '%';
+  star.style.setProperty('--shoot-x', dx + 'px');
+  star.style.setProperty('--shoot-y', dy + 'px');
+  star.style.transform = `rotate(${rotation}deg)`;
+  star.style.animation = `shoot ${duration}s linear forwards`;
+
+  sky.appendChild(star);
+  setTimeout(() => star.remove(), duration * 1000 + 100);
+}
+
+// primera estrella fugaz pronto, luego a intervalos aleatorios continuos
+function scheduleShootingStars() {
+  createShootingStar();
+  const next = 1200 + Math.random() * 2600;
+  setTimeout(scheduleShootingStars, next);
+}
+setTimeout(scheduleShootingStars, 1000);
+
+/* ---------- luciernagas sobre la pradera ---------- */
+function createFirefly() {
+  const ff = document.createElement('div');
+  ff.className = 'firefly';
+  ff.style.left = (2 + Math.random() * 96) + '%';
+  ff.style.bottom = (5 + Math.random() * 60) + '%';
+  ff.style.setProperty('--ff-dur', (4 + Math.random() * 3).toFixed(2) + 's');
+  ff.style.setProperty('--ff-delay', (-Math.random() * 3).toFixed(2) + 's');
+  ff.style.setProperty('--ff-x', (Math.random() * 40 - 20) + 'px');
+  ff.style.setProperty('--ff-y', (Math.random() * 30 - 15) + 'px');
+  roseLayer.appendChild(ff);
+}
+for (let i = 0; i < 14; i++) createFirefly();
+
+/* ---------- rejilla de celdas para rellenar espacios vacios con girasoles ---------- */
+const MAX_ROSES = 90;
+let roseCount = 0;
+const COLS = 13;
+const ROWS = 8;
+const cells = [];
+for (let r = 0; r < ROWS; r++) {
+  for (let c = 0; c < COLS; c++) {
+    cells.push({ col: c, row: r, occupied: false, roseEl: null });
+  }
+}
+
+function pickCell() {
+  const free = cells.filter(cell => !cell.occupied);
+  if (free.length > 0) {
+    return free[Math.floor(Math.random() * free.length)];
+  }
+  return cells[Math.floor(Math.random() * cells.length)];
+}
+
+function createRose() {
+  const cell = pickCell();
+
+  const cellWidth = 100 / COLS;
+  const cellHeight = 58 / ROWS;
+  const jitterX = (Math.random() - 0.5) * cellWidth * 0.7;
+  const jitterY = (Math.random() - 0.5) * cellHeight * 0.7;
+
+  const left = cell.col * cellWidth + cellWidth / 2 + jitterX;
+  const bottom = 2 + cell.row * cellHeight + jitterY;
+
+  const scale = 0.65 + Math.random() * 0.65;
+  const rotStart = (Math.random() - 0.5) * 10;
+  const swayDur = (3.5 + Math.random() * 3).toFixed(2) + 's';
+  const swayDelay = (-Math.random() * 4).toFixed(2) + 's';
+
+  const rose = document.createElement('div');
+  rose.className = 'rose-wrap';
+  rose.style.left = left + '%';
+  rose.style.bottom = bottom + '%';
+  rose.style.transform = `scale(${scale}) rotate(${rotStart}deg)`;
+  rose.style.setProperty('--sway-dur', swayDur);
+  rose.style.setProperty('--sway-delay', swayDelay);
+  rose.style.zIndex = Math.floor(bottom * 10);
+
+  rose.innerHTML = `
+    <div class="stem"></div>
+    <div class="leaf left"></div>
+    <div class="leaf right"></div>
+    <div class="flower">
+      <div class="petal-outer"></div>
+      <div class="petal-outer"></div>
+      <div class="petal-outer"></div>
+      <div class="petal-outer"></div>
+      <div class="petal-outer"></div>
+      <div class="petal-outer"></div>
+      <div class="petal-outer"></div>
+      <div class="petal-outer"></div>
+      <div class="petal-outer"></div>
+      <div class="petal-outer"></div>
+      <div class="petal-outer"></div>
+      <div class="petal-outer"></div>
+      <div class="petal-inner"></div>
+      <div class="petal-inner"></div>
+      <div class="petal-inner"></div>
+      <div class="petal-inner"></div>
+      <div class="petal-inner"></div>
+      <div class="petal-inner"></div>
+      <div class="petal-inner"></div>
+      <div class="petal-inner"></div>
+      <div class="petal-inner"></div>
+      <div class="petal-inner"></div>
+      <div class="flower-center"></div>
+    </div>
+  `;
+
+  roseLayer.appendChild(rose);
+  cell.occupied = true;
+  cell.roseEl = rose;
+  roseCount++;
+
+  if (roseCount > MAX_ROSES) {
+    const oldest = roseLayer.querySelector('.rose-wrap');
+    if (oldest) {
+      const oldCell = cells.find(c => c.roseEl === oldest);
+      if (oldCell) { oldCell.occupied = false; oldCell.roseEl = null; }
+      oldest.remove();
+    }
+  }
+}
+
+for (let i = 0; i < 30; i++) {
+  setTimeout(createRose, i * 250);
+}
+setInterval(createRose, 500);
+
+/* ---------- briznas de pasto individuales ---------- */
+function createBladeLayer(container, count, opts) {
+  for (let i = 0; i < count; i++) {
+    const blade = document.createElement('div');
+    blade.className = 'blade';
+
+    const heightPx = opts.minH + Math.random() * (opts.maxH - opts.minH);
+    const widthPx = opts.minW + Math.random() * (opts.maxW - opts.minW);
+    const left = Math.random() * 100;
+    const tone = Math.random();
+    // variacion de tono verde oscuro/nocturno, con alguna brizna mas clara
+    const colorTop = tone > 0.75 ? '#4f8a3f' : '#2f5c2a';
+    const colorBottom = tone > 0.75 ? '#1f3d18' : '#132810';
+
+    blade.style.left = left + '%';
+    blade.style.width = widthPx + 'px';
+    blade.style.height = heightPx + 'px';
+    blade.style.background = `linear-gradient(to top, ${colorBottom}, ${colorTop})`;
+    blade.style.zIndex = opts.baseZ + Math.floor(heightPx);
+
+    // el viento viaja por el campo: el retraso depende de la posicion
+    // horizontal (fase de la ola) mas un poco de variacion propia
+    const phase = (left / 100) * opts.waveSpread;
+    const jitter = Math.random() * 1.2;
+    blade.style.setProperty('--blade-dur', (opts.durMin + Math.random() * opts.durRange).toFixed(2) + 's');
+    blade.style.setProperty('--blade-delay', (-(phase + jitter)).toFixed(2) + 's');
+    blade.style.setProperty('--blade-amp', (opts.ampMin + Math.random() * opts.ampRange) + 'deg');
+
+    container.appendChild(blade);
+  }
+}
+
+const grassBack = document.getElementById('grassBack');
+const grassFront = document.getElementById('grassFront');
+
+// capa trasera: briznas mas cortas, mas oscuras, con movimiento mas notorio
+createBladeLayer(grassBack, 130, {
+  minH: 14, maxH: 26, minW: 2, maxW: 3,
+  baseZ: 1, waveSpread: 3, durMin: 2.0, durRange: 1.2,
+  ampMin: 9, ampRange: 6
+});
+
+// capa delantera: briznas mas altas y claras, con mucho mas movimiento,
+// algunas quedan por delante de los girasoles para dar profundidad real
+createBladeLayer(grassFront, 90, {
+  minH: 26, maxH: 46, minW: 3, maxW: 5,
+  baseZ: 400, waveSpread: 4.5, durMin: 1.6, durRange: 1.2,
+  ampMin: 14, ampRange: 10
+});
+</script>
+
+</body>
+</html>
